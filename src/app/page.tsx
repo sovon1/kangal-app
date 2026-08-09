@@ -1,8 +1,6 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
-import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/button';
 import { FeatureCards } from '@/components/landing/feature-cards';
 import { PricingSection } from '@/components/landing/pricing-section';
@@ -13,17 +11,13 @@ import { AppManualModal } from '@/components/landing/app-manual-modal';
 import { InstallAppSection } from '@/components/landing/install-app-section';
 import { DesktopInstallButton } from '@/components/desktop-install-button';
 import { LandingAuthButtons } from '@/components/landing/auth-buttons';
+import { LandingAuthRedirect } from '@/components/landing/auth-redirect';
 
-export default async function LandingPage() {
-  const supabase = await getSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (user) {
-    redirect('/dashboard');
-  }
-
+export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      {/* Instant Client-side Auth Check */}
+      <LandingAuthRedirect />
       {/* Header */}
       <header className="absolute top-0 w-full z-50">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
