@@ -6,6 +6,12 @@ export async function updateSession(request: NextRequest) {
         request,
     });
 
+    // Landing page is statically cached — skip auth entirely.
+    // Client-side LandingAuthRedirect handles logged-in user redirect.
+    if (request.nextUrl.pathname === '/') {
+        return supabaseResponse;
+    }
+
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -44,9 +50,8 @@ export async function updateSession(request: NextRequest) {
         request.nextUrl.pathname.startsWith('/forgot-password') ||
         request.nextUrl.pathname.startsWith('/reset-password');
     const isAuthCallback = request.nextUrl.pathname.startsWith('/auth/callback');
-    const isLandingPage = request.nextUrl.pathname === '/';
 
-    if (!user && !isAuthPage && !isAuthCallback && !isLandingPage) {
+    if (!user && !isAuthPage && !isAuthCallback) {
         const url = request.nextUrl.clone();
         url.pathname = '/login';
         return NextResponse.redirect(url);
@@ -65,3 +70,4 @@ export async function updateSession(request: NextRequest) {
 
     return supabaseResponse;
 }
+
