@@ -19,7 +19,9 @@ const STATIC_ASSETS = [
     '/offline.html',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
-    '/auth-bg.png',
+    '/hero.avif',
+    '/auth-bg.webp',
+    '/nstu-bg.webp',
 ];
 
 // Install event — pre-cache static assets

@@ -1,5 +1,6 @@
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { FeatureCards } from '@/components/landing/feature-cards';
 import { PricingSection } from '@/components/landing/pricing-section';
@@ -50,10 +51,14 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="relative pt-24 pb-86 lg:pt-28 lg:pb-110 overflow-hidden">
         {/* Background Image with Overlay */}
-        <div className="absolute inset-0 z-0 opacity-[0.08]">
-          <div
-            className="absolute inset-0 bg-repeat"
-            style={{ backgroundImage: 'url(/auth-bg.png)', backgroundSize: '400px' }}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <Image
+            src="/auth-bg.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            quality={65}
+            className="object-cover opacity-[0.08]"
           />
         </div>
 
@@ -73,12 +78,15 @@ export default function LandingPage() {
         </div>
 
         {/* Decorative Hero Image (Cabbage & Goat) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="https://cdn.prod.website-files.com/6784bb6fe62260fc0039c353/6784cbaaca128d91b017a5c4_Hero.avif"
+        <Image
+          src="/hero.avif"
           alt=""
           aria-hidden="true"
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-8xl z-[15] pointer-events-none select-none object-contain"
+          width={1280}
+          height={600}
+          priority
+          sizes="(max-width: 1280px) 100vw, 1280px"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-8xl z-[15] pointer-events-none select-none object-contain h-auto"
         />
       </section>
 
@@ -97,10 +105,14 @@ export default function LandingPage() {
 
       {/* CTA + Footer with shared background */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-[0.08]"
-            style={{ backgroundImage: 'url(/nstu-bg.jpg)' }}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <Image
+            src="/nstu-bg.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            quality={60}
+            className="object-cover opacity-[0.08]"
           />
         </div>
 
