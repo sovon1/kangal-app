@@ -11,13 +11,10 @@ import { AppManualModal } from '@/components/landing/app-manual-modal';
 import { InstallAppSection } from '@/components/landing/install-app-section';
 import { DesktopInstallButton } from '@/components/desktop-install-button';
 import { LandingAuthButtons } from '@/components/landing/auth-buttons';
-import { LandingAuthRedirect } from '@/components/landing/auth-redirect';
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Instant Client-side Auth Check */}
-      <LandingAuthRedirect />
       {/* Header */}
       <header className="absolute top-0 w-full z-50">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
