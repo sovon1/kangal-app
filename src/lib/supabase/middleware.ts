@@ -52,11 +52,15 @@ export async function updateSession(request: NextRequest) {
         return NextResponse.redirect(url);
     }
 
-    // Redirect authenticated users away from auth pages and landing page straight to the dashboard
-    if (user && (isAuthPage || isLandingPage)) {
+    // Redirect authenticated users away from auth pages straight to the dashboard
+    if (user && isAuthPage) {
         const url = request.nextUrl.clone();
         url.pathname = '/dashboard';
-        return NextResponse.redirect(url);
+        const response = NextResponse.redirect(url);
+        supabaseResponse.cookies.getAll().forEach((cookie) => {
+            response.cookies.set(cookie.name, cookie.value, cookie);
+        });
+        return response;
     }
 
     return supabaseResponse;
