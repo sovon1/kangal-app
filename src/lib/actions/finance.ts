@@ -1,6 +1,6 @@
 'use server';
 
-import { getSupabaseServerClient } from '@/lib/supabase/server';
+import { getRequestUser, getSupabaseServerClient } from '@/lib/supabase/server';
 import { depositSchema, updateDepositSchema, fixedCostSchema, individualCostSchema } from '@/lib/validations';
 
 // ============================================================================
@@ -67,7 +67,7 @@ export async function updateDeposit(input: unknown) {
         return { error: 'Invalid input', details: parsed.error.issues };
     }
 
-    const { id, cycleId, messId, memberId, amount, paymentMethod, referenceNo, notes } = parsed.data;
+    const { id, messId, amount, paymentMethod, referenceNo, notes } = parsed.data;
     const supabase = await getSupabaseServerClient();
 
     const { data: { user } } = await supabase.auth.getUser();
@@ -187,13 +187,6 @@ export async function approveDeposit(
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Not authenticated' };
-
-    const { data: currentMember } = await supabase
-        .from('transactions')
-        .select('mess_id, mess_members!inner(role, user_id)')
-        .eq('id', depositId)
-        .eq('mess_members.user_id', user.id)
-        .single();
 
     // In order to check role, we need the mess_id. Let's get the deposit's mess_id first.
     const { data: deposit } = await supabase.from('transactions').select('mess_id').eq('id', depositId).single();
@@ -752,56 +745,9 @@ export async function getDashboardData(params: {
     const supabase = await getSupabaseServerClient();
     const today = new Date().toISOString().split('T')[0];
 
-    // ONE auth check (was 4 before!)
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { error: 'Not authenticated' as const };
+    if (!await getRequestUser()) return { error: 'Not authenticated' as const };
 
-    // ALL queries in parallel — single Promise.all
-    const [
-        membersResult,
-        mealRateResult,
-        todayMealsResult,
-        bazaarResult,
-        depositsResult,
-        cycleResult,
-        balanceResult,
-        myMealResult,
-        cutoffResult,
-        activityResult,
-    ] = await Promise.all([
-        // === Dashboard Stats ===
-        supabase
-            .from('mess_members')
-            .select('id', { count: 'exact' })
-            .eq('mess_id', messId)
-            .eq('status', 'active'),
-
-        supabase.rpc('calculate_meal_rate', { p_cycle_id: cycleId }),
-
-        supabase
-            .from('daily_meals')
-            .select('breakfast, lunch, dinner, guest_breakfast, guest_lunch, guest_dinner')
-            .eq('mess_id', messId)
-            .eq('meal_date', today),
-
-        supabase
-            .from('bazaar_expenses')
-            .select('total_amount')
-            .eq('cycle_id', cycleId)
-            .eq('approval_status', 'approved'),
-
-        supabase
-            .from('transactions')
-            .select('amount')
-            .eq('cycle_id', cycleId)
-            .eq('approval_status', 'approved'),
-
-        supabase
-            .from('mess_cycles')
-            .select('start_date, end_date')
-            .eq('id', cycleId)
-            .single(),
-
+    const [balanceResult, myMealResult, cutoffResult, activityResult] = await Promise.all([
         // === Member Balance ===
         supabase.rpc('calculate_member_balance', {
             p_member_id: memberId,
@@ -831,37 +777,6 @@ export async function getDashboardData(params: {
             .order('created_at', { ascending: false })
             .limit(5),
     ]);
-
-    // ---------- Process Dashboard Stats ----------
-    const todayMealCount = (todayMealsResult.data || []).reduce((sum, m) => {
-        return sum +
-            (m.breakfast ? 1 : 0) + (m.lunch ? 1 : 0) + (m.dinner ? 1 : 0) +
-            (m.guest_breakfast || 0) + (m.guest_lunch || 0) + (m.guest_dinner || 0);
-    }, 0);
-
-    let cycleProgress = 0;
-    let daysRemaining = 0;
-    if (cycleResult.data) {
-        const start = new Date(cycleResult.data.start_date);
-        const end = new Date(cycleResult.data.end_date);
-        const now = new Date();
-        const totalDays = Math.max((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24), 1);
-        const elapsed = Math.max((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24), 0);
-        cycleProgress = Math.min(Math.round((elapsed / totalDays) * 100), 100);
-        daysRemaining = Math.max(Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)), 0);
-    }
-
-    const stats = {
-        currentMealRate: Number(mealRateResult.data) || 0,
-        provisionalMealRate: Number(mealRateResult.data) || 0,
-        totalMembers: membersResult.count || 0,
-        activeMembers: membersResult.count || 0,
-        totalMealsToday: todayMealCount,
-        totalBazaarExpense: (bazaarResult.data || []).reduce((s, e) => s + Number(e.total_amount), 0),
-        totalDeposits: (depositsResult.data || []).reduce((s, d) => s + Number(d.amount), 0),
-        cycleProgress,
-        daysRemaining,
-    };
 
     // ---------- Process Member Balance ----------
     const balRow = Array.isArray(balanceResult.data) ? balanceResult.data[0] : balanceResult.data;
@@ -900,7 +815,6 @@ export async function getDashboardData(params: {
     const activity = activityResult.data || [];
 
     return {
-        stats,
         balance,
         todayMeals,
         activity,

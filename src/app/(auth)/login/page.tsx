@@ -12,8 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Utensils, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { AnimatedBackground } from '@/components/auth/animated-background';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { TurnstileCaptcha } from '@/components/auth/turnstile-captcha';
 import { useHoneypot } from '@/hooks/use-honeypot';
 import { KangalLoader } from '@/components/kangal-loader';
@@ -96,8 +95,7 @@ export default function LoginPage() {
             setCaptchaToken(null);
             setShowLoader(false);
         } else {
-            router.push('/dashboard');
-            router.refresh();
+            router.replace('/dashboard');
         }
     };
 
@@ -113,16 +111,11 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background">
-            <AnimatedBackground />
-
-            <Card className="w-full max-w-md mx-4 relative z-10 border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+        <div className="w-[min(100%,28rem)] px-2 sm:px-0">
+            <Card className="rounded-2xl border-border shadow-sm gap-5 max-[360px]:[&>div]:px-2">
                 <CardHeader className="text-center space-y-4 group">
-                    <div className="mx-auto flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 hover:scale-110 transition-transform duration-300">
-                        <Utensils className="h-8 w-8 text-primary group-hover:animate-bounce" />
-                    </div>
                     <div>
-                        <CardTitle className="text-3xl font-bold tracking-tight">KANGAL</CardTitle>
+                        <CardTitle className="text-3xl font-bold tracking-tight">Welcome back</CardTitle>
                         <CardDescription className="text-base mt-1">
                             Sign in to your mess account
                         </CardDescription>
@@ -143,7 +136,7 @@ export default function LoginPage() {
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
                             <Input
-                                id="email"
+                                id="email" autoComplete="email"
                                 type="email"
                                 placeholder="you@university.edu"
                                 {...register('email')}
@@ -166,7 +159,7 @@ export default function LoginPage() {
                             </div>
                             <div className="relative">
                                 <Input
-                                    id="password"
+                                    id="password" autoComplete="current-password"
                                     type={showPassword ? 'text' : 'password'}
                                     placeholder="••••••••"
                                     {...register('password')}
@@ -174,6 +167,7 @@ export default function LoginPage() {
                                 />
                                 <button
                                     type="button"
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                                 >

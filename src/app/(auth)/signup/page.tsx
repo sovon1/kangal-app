@@ -12,13 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Utensils, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { AnimatedBackground } from '@/components/auth/animated-background';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { TurnstileCaptcha } from '@/components/auth/turnstile-captcha';
 import { useHoneypot } from '@/hooks/use-honeypot';
 import { KangalLoader } from '@/components/kangal-loader';
-import { SignupCelebration } from '@/components/auth/signup-celebration';
-import { WelcomeManualDialog } from '@/components/auth/welcome-manual-dialog';
+import dynamic from 'next/dynamic';
+
+const SignupCelebration = dynamic(() => import('@/components/auth/signup-celebration').then(m => m.SignupCelebration));
+const WelcomeManualDialog = dynamic(() => import('@/components/auth/welcome-manual-dialog').then(m => m.WelcomeManualDialog));
 
 const GoogleIcon = () => (
     <svg className="h-5 w-5" viewBox="0 0 24 24">
@@ -114,11 +115,7 @@ export default function SignupPage() {
     // Navigation effect (must be before any early returns — rules of hooks)
     useEffect(() => {
         if (signupPhase === 'navigating') {
-            const timer = setTimeout(() => {
-                router.push('/dashboard');
-                router.refresh();
-            }, 400);
-            return () => clearTimeout(timer);
+            router.replace('/dashboard');
         }
     }, [signupPhase, router]);
 
@@ -149,7 +146,6 @@ export default function SignupPage() {
     if (signupPhase === 'manual') {
         return (
             <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background">
-                <AnimatedBackground />
                 <WelcomeManualDialog
                     open={true}
                     onClose={() => setSignupPhase('navigating')}
@@ -171,18 +167,13 @@ export default function SignupPage() {
 
     // ============ SIGNUP FORM ============
     return (
-        <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background">
-            <AnimatedBackground />
-
-            <Card className="w-full max-w-md mx-4 relative z-10 border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+        <div className="w-[min(100%,28rem)] px-2 sm:px-0">
+            <Card className="rounded-2xl border-border shadow-sm gap-5 max-[360px]:[&>div]:px-2">
                 <CardHeader className="text-center space-y-4">
-                    <div className="mx-auto flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 hover:scale-110 transition-transform duration-300">
-                        <Utensils className="h-8 w-8 text-primary group-hover:animate-bounce" />
-                    </div>
                     <div>
-                        <CardTitle className="text-3xl font-bold tracking-tight">Join KANGAL</CardTitle>
+                        <CardTitle className="text-3xl font-bold tracking-tight">Join Kangal</CardTitle>
                         <CardDescription className="text-base mt-1">
-                            Create your account to get started
+                            Create your mess account
                         </CardDescription>
                     </div>
                 </CardHeader>
@@ -201,7 +192,7 @@ export default function SignupPage() {
                         <div className="space-y-2">
                             <Label htmlFor="fullName">Full Name</Label>
                             <Input
-                                id="fullName"
+                                id="fullName" autoComplete="name"
                                 type="text"
                                 placeholder="Your full name"
                                 {...register('fullName')}
@@ -215,7 +206,7 @@ export default function SignupPage() {
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
                             <Input
-                                id="email"
+                                id="email" autoComplete="email"
                                 type="email"
                                 placeholder="you@university.edu"
                                 {...register('email')}
@@ -230,7 +221,7 @@ export default function SignupPage() {
                             <Label htmlFor="password">Password</Label>
                             <div className="relative">
                                 <Input
-                                    id="password"
+                                    id="password" autoComplete="new-password"
                                     type={showPassword ? 'text' : 'password'}
                                     placeholder="At least 6 characters"
                                     {...register('password')}
@@ -238,6 +229,7 @@ export default function SignupPage() {
                                 />
                                 <button
                                     type="button"
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                                 >
@@ -252,7 +244,7 @@ export default function SignupPage() {
                         <div className="space-y-2">
                             <Label htmlFor="confirmPassword">Confirm Password</Label>
                             <Input
-                                id="confirmPassword"
+                                id="confirmPassword" autoComplete="new-password"
                                 type="password"
                                 placeholder="Repeat your password"
                                 {...register('confirmPassword')}

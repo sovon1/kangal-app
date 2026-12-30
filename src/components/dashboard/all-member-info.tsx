@@ -45,7 +45,7 @@ export function AllMemberInfo({ members, loading }: AllMemberInfoProps) {
     if (!members?.length) return null;
 
     return (
-        <div id="all-member-info" className="space-y-4">
+        <div id="all-member-info" className="space-y-4 scroll-mt-20">
             {/* Header */}
             <div className="text-center">
                 <h2 className="text-lg font-bold flex items-center justify-center gap-2 text-primary">
@@ -57,16 +57,15 @@ export function AllMemberInfo({ members, loading }: AllMemberInfoProps) {
 
             {/* Member Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {members.map((member, index) => {
+                {members.map((member) => {
                     const totalCost = member.mealCost + member.fixedCostShare + member.individualCostTotal;
                     const isNegative = member.currentBalance < 0;
 
                     return (
                         <Card
                             key={member.memberId}
-                            style={{ animationFillMode: 'both', animationDelay: `${index * 75}ms` }}
                             className={cn(
-                                "group relative overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 hover:-translate-y-1 hover:shadow-elevated glass",
+                                "group relative overflow-hidden transition-shadow duration-150",
                                 isNegative ? "border-destructive/30" : "border-border/50"
                             )}
                         >
@@ -78,7 +77,7 @@ export function AllMemberInfo({ members, loading }: AllMemberInfoProps) {
                                     : "bg-gradient-to-br from-emerald-500/30 via-transparent to-transparent"
                             )} />
 
-                            <CardContent className="p-4 space-y-3 relative z-10">
+                            <CardContent className="px-4 space-y-3 relative z-10">
                                 {/* Name + Role */}
                                 <div className="flex items-center justify-between">
                                     <h3 className={cn(
@@ -93,7 +92,7 @@ export function AllMemberInfo({ members, loading }: AllMemberInfoProps) {
                                 </div>
 
                                 {/* Two Column Layout */}
-                                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-x-4 gap-y-1 text-xs">
                                     {/* Left Column */}
                                     <div className="space-y-1">
                                         <InfoRow label="Total Meal" value={member.totalMeals.toFixed(2)} />
@@ -131,7 +130,7 @@ export function AllMemberInfo({ members, loading }: AllMemberInfoProps) {
 
 function InfoRow({ label, value, valueClass }: { label: string; value: string; valueClass?: string }) {
     return (
-        <div className="flex items-center justify-between py-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-1 py-0.5">
             <span className="text-muted-foreground">{label}</span>
             <span className={`tabular-nums tracking-tight ${valueClass || 'text-foreground font-medium'}`}>{value}</span>
         </div>

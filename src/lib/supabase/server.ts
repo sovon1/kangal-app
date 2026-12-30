@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -26,3 +27,10 @@ export async function getSupabaseServerClient() {
         }
     );
 }
+
+// Shared only within one server render, never between requests.
+export const getRequestUser = cache(async () => {
+    const supabase = await getSupabaseServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+});

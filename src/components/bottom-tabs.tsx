@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
 import {
     LayoutDashboard,
     CalendarDays,
@@ -48,7 +47,7 @@ export function BottomTabs({ hasMess = true, isManager = false }: BottomTabsProp
     };
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
+        <nav className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
             {/* Glassmorphism background */}
             <div className="absolute inset-0 glass border-t border-border/40" />
 
@@ -84,29 +83,14 @@ export function BottomTabs({ hasMess = true, isManager = false }: BottomTabsProp
                         <Link
                             key={tab.href}
                             href={tab.href}
+                            aria-current={isActive ? 'page' : undefined}
                             className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] relative active:scale-90 transition-all duration-150 ${isActive ? '' : 'text-muted-foreground'
                                 }`}
                         >
-                            {/* Active indicator pill — animated with framer-motion */}
-                            {isActive && (
-                                <motion.div
-                                    layoutId="bottom-tab-indicator"
-                                    className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-[3px] rounded-full bg-primary"
-                                    transition={{
-                                        type: 'spring',
-                                        stiffness: 400,
-                                        damping: 30,
-                                    }}
-                                />
-                            )}
-
-                            <motion.div
-                                className={`relative transition-colors duration-200 ${isActive ? 'text-primary' : 'hover:text-foreground'}`}
-                                animate={isActive ? { scale: 1.15, y: -1 } : { scale: 1, y: 0 }}
-                                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                            >
+                            {isActive && <span className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-[3px] rounded-full bg-primary" />}
+                            <div className={isActive ? "relative text-primary scale-[1.15] -translate-y-px motion-safe:transition-transform" : "relative hover:text-foreground motion-safe:transition-transform"}>
                                 <Icon className="h-5 w-5" />
-                            </motion.div>
+                            </div>
 
                             <span className={`text-[10px] font-medium transition-colors duration-200 ${isActive ? 'text-primary font-semibold' : ''
                                 }`}>
@@ -115,12 +99,7 @@ export function BottomTabs({ hasMess = true, isManager = false }: BottomTabsProp
 
                             {/* Active glow effect */}
                             {isActive && (
-                                <motion.div
-                                    className="absolute inset-0 -top-1 rounded-xl bg-primary/5"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    transition={{ duration: 0.3 }}
-                                />
+                                <div className="absolute inset-0 -top-1 rounded-xl bg-primary/5 motion-safe:animate-in motion-safe:fade-in" />
                             )}
                         </Link>
                     );

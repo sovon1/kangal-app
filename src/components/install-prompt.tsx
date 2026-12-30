@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { X, Download, Smartphone, Monitor, Zap, Wifi, Bell } from 'lucide-react';
 
@@ -138,9 +139,7 @@ export function InstallPrompt() {
                     <div className="relative px-6 pt-8 pb-6">
                         {/* App Icon + Title */}
                         <div className="flex flex-col items-center text-center mb-6">
-                            <div className="w-20 h-20 rounded-[22px] bg-emerald-500/10 border border-emerald-500/20 overflow-hidden flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/10">
-                                <img src="/food-animated-icon.svg" className="w-[120%] h-[120%] object-cover" alt="Kangal Install Icon" />
-                            </div>
+                            <Image src="/icons/kangal.svg" width={80} height={80} unoptimized className="dark:rounded-full dark:bg-[#ffcc58] mb-4" alt="" />
                             <h2 className="text-xl font-bold tracking-tight mb-1">
                                 KANGAL ইনস্টল করুন
                             </h2>

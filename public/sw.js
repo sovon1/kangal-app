@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'kangal-v4';
+const CACHE_VERSION = 'kangal-v6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -17,11 +17,9 @@ const limitCacheSize = (name, size) => {
 // Static assets to pre-cache
 const STATIC_ASSETS = [
     '/offline.html',
+    '/icons/kangal.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
-    '/hero.avif',
-    '/auth-bg.webp',
-    '/nstu-bg.webp',
 ];
 
 // Install event — pre-cache static assets
@@ -54,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
 
     // Skip non-GET requests
-    if (request.method !== 'GET') return;
+    if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
     // Skip Supabase API calls and auth-related requests
     if (url.hostname.includes('supabase') || url.pathname.startsWith('/auth')) {
@@ -167,7 +165,7 @@ self.addEventListener('push', (event) => {
         const options = {
             body: payload.body || 'You have a new update.',
             icon: payload.icon || '/icons/icon-192.png',
-            badge: '/icons/icon-192.png', // Small icon for Android status bar
+            badge: '/icons/badge.png', // Small icon for Android status bar
             vibrate: [100, 50, 100],
             data: {
                 url: payload.click_action || '/', // Where to go when clicked

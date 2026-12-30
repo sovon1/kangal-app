@@ -16,14 +16,16 @@ interface ServiceWorkerRegistrationWithSync extends ServiceWorkerRegistration {
 export function ServiceWorkerRegister() {
     useEffect(() => {
         if (
+            process.env.NODE_ENV === 'production' &&
             typeof window !== 'undefined' &&
             'serviceWorker' in navigator
         ) {
+            const wasControlled = !!navigator.serviceWorker.controller;
             let refreshing = false;
 
             // Handle updates
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
+                if (wasControlled && !refreshing) {
                     refreshing = true;
                     window.location.reload();
                 }

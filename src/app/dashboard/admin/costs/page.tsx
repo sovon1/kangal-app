@@ -5,8 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { KangalLoader } from '@/components/kangal-loader';
 import { addFixedCost, addIndividualCost, getMemberBalance } from '@/lib/actions/finance';
-import { exportSingleMemberPDF, exportAllMembersPDF, downloadFullMessReport } from '@/lib/pdf-export';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,8 +29,7 @@ const COST_TYPES = ['cook_salary', 'wifi', 'gas', 'electricity', 'water', 'rent'
 export default function CostsPage() {
     const supabase = getSupabaseBrowserClient();
     const queryClient = useQueryClient();
-    const messCtx = useMessContext();
-    const ctx = messCtx ? { memberId: messCtx.memberId, messId: messCtx.messId, cycleId: messCtx.cycleId } : null;
+    const ctx = useMessContext();
     const [cycleMeta, setCycleMeta] = useState<{ messName: string; cycleName: string; startDate: string; endDate: string } | null>(null);
     const [fixedOpen, setFixedOpen] = useState(false);
     const [indOpen, setIndOpen] = useState(false);
@@ -62,7 +60,7 @@ export default function CostsPage() {
             });
         }
         loadMeta();
-    }, [ctx?.cycleId, ctx?.messId, supabase]);
+    }, [ctx, supabase]);
 
     const fixedQuery = useQuery({
         queryKey: ['fixed-costs', ctx?.cycleId],
@@ -135,6 +133,7 @@ export default function CostsPage() {
 
             if (exportMember === 'all') {
                 // All members report
+                const { downloadFullMessReport } = await import('@/lib/pdf-export');
                 await downloadFullMessReport(ctx.messId, ctx.cycleId, supabase);
                 toast.success('All members report downloaded!');
             } else {
@@ -206,6 +205,7 @@ export default function CostsPage() {
                     balance: Number(bal.currentBalance) || 0,
                 };
 
+                const { exportSingleMemberPDF } = await import('@/lib/pdf-export');
                 exportSingleMemberPDF(memberCostData, cycleMeta, deposits, bazaarTrips, individualCosts);
                 toast.success(`${memberCostData.memberName}'s report downloaded!`);
             }

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Utensils, Loader2, ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
+import { Loader2, ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
 import { TurnstileCaptcha } from '@/components/auth/turnstile-captcha';
 import { useHoneypot } from '@/hooks/use-honeypot';
 
@@ -64,13 +64,9 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-background">
-
-            <Card className="w-full max-w-md mx-4 relative z-10 border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl">
+        <div className="w-[min(100%,28rem)] px-2 sm:px-0">
+            <Card className="rounded-2xl border-border shadow-sm gap-5 max-[360px]:[&>div]:px-2">
                 <CardHeader className="text-center space-y-4">
-                    <div className="mx-auto flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20">
-                        <Utensils className="h-8 w-8 text-primary" />
-                    </div>
                     <div>
                         <CardTitle className="text-2xl font-bold tracking-tight">
                             {sent ? 'Check your email' : 'Forgot Password'}
@@ -112,7 +108,7 @@ export default function ForgotPasswordPage() {
                                 <div className="relative">
                                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                     <Input
-                                        id="email"
+                                        id="email" autoComplete="email"
                                         type="email"
                                         placeholder="you@university.edu"
                                         value={email}

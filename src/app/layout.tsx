@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Geist_Mono, Noto_Serif_Bengali } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import "./globals.css";
@@ -7,23 +7,17 @@ import "./globals.css";
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
+  preload: false,
   variable: "--font-mono",
   subsets: ["latin"],
 });
 
-const displayFont = Noto_Serif_Bengali({
-  weight: ["400", "600", "700"],
-  subsets: ["bengali", "latin"],
-  variable: "--font-display",
-});
-
 export const metadata: Metadata = {
   title: "KANGAL - Mess Management",
-  description: "A production-grade university mess management system for tracking meals, expenses, and finances.",
+  description: "Track shared meals, bazaar expenses, deposits and monthly balances with your messmates.",
   keywords: ["mess management", "university", "meals", "expenses", "finance"],
   appleWebApp: {
     capable: true,
@@ -36,8 +30,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
@@ -53,10 +45,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              window.addEventListener('appinstalled', () => {
+                window.kangalInstalled = true;
+                delete window.deferredPrompt;
+              });
               window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 window.deferredPrompt = e;
@@ -67,7 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${plusJakarta.variable} ${geistMono.variable} ${displayFont.variable} font-sans antialiased`}
+        className={`${plusJakarta.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <Providers>
           {children}

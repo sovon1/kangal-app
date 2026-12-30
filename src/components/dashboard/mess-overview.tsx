@@ -66,27 +66,27 @@ export function MessOverview({ data, loading, onExport, exporting }: MessOvervie
 
     const rows = [
         { icon: Wallet, label: 'Mess Balance', value: formatCurrency(data.messBalance), isNegative: data.messBalance < 0 },
-        { icon: Banknote, label: 'Total Deposit', value: formatCurrency(data.totalDeposits) },
-        { icon: UtensilsCrossed, label: 'Total Meal', value: data.totalMeals.toFixed(2) },
+        { icon: Banknote, label: 'Total Deposits', value: formatCurrency(data.totalDeposits) },
+        { icon: UtensilsCrossed, label: 'Total Meals', value: data.totalMeals.toFixed(2) },
         { icon: Receipt, label: 'Total Meal Cost', value: formatCurrency(data.totalMealCost) },
         { icon: Calculator, label: 'Meal Rate', value: data.mealRate > 0 ? `${formatCurrency(data.mealRate)}` : '____ ৳' },
-        { icon: Users2, label: 'Total Individual Other Cost', value: formatCurrency(data.totalIndividualCost) },
-        { icon: DollarSign, label: 'Total Shared Other Cost', value: formatCurrency(data.totalSharedCost) },
+        { icon: Users2, label: 'Individual Costs', value: formatCurrency(data.totalIndividualCost) },
+        { icon: DollarSign, label: 'Shared Costs', value: formatCurrency(data.totalSharedCost) },
     ];
 
     return (
-        <Card className="border-border/50 h-full">
-            <CardContent className="p-5">
+        <Card className="border-border/80 h-full">
+            <CardContent className="px-4 sm:px-6">
                 {/* Header */}
-                <div className="mb-4">
-                    <h3 className="font-bold text-base text-foreground flex items-center flex-wrap gap-2">
+                <div className="mb-4 min-h-7">
+                    <h3 className="font-bold text-lg text-foreground flex items-center flex-wrap gap-2">
                         {data.messName}, {data.monthLabel}
-                        <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-[10px] font-normal">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <Badge variant="outline" className="text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
                                 {statusText}
                             </Badge>
                             {data.inviteCode && (
-                                <Badge variant="secondary" className="text-[10px] font-mono bg-primary/5 text-primary border-primary/20">
+                                <Badge variant="secondary" className="text-xs font-mono bg-primary/5 text-primary border-primary/20">
                                     Code: {data.inviteCode}
                                 </Badge>
                             )}
@@ -101,8 +101,8 @@ export function MessOverview({ data, loading, onExport, exporting }: MessOvervie
                         return (
                             <div key={row.label} className="flex items-center gap-2.5 text-sm">
                                 <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
-                                <span className="text-muted-foreground">{row.label}:</span>
-                                <span className={`font-medium ml-auto ${row.isNegative ? 'text-destructive' : 'text-foreground'}`}>
+                                <span className="text-foreground/75">{row.label}</span>
+                                <span className={`font-semibold ml-auto tabular-nums ${row.isNegative ? 'text-destructive' : 'text-foreground'}`}>
                                     {row.value}
                                 </span>
                             </div>
@@ -110,16 +110,16 @@ export function MessOverview({ data, loading, onExport, exporting }: MessOvervie
                     })}
 
                     {/* Full Details Link */}
-                    <div className="flex items-center gap-2.5 text-sm pt-1 border-t border-border/30">
-                        <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                        <span className="text-muted-foreground">This Month Full Details:</span>
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 text-sm pt-3 mt-4 border-t">
+                        <FileText className="hidden min-[390px]:block h-4 w-4 text-muted-foreground shrink-0" />
+                        <span className="font-medium text-xs sm:text-sm">Monthly report</span>
+                        <div className="flex items-center gap-2 ml-auto">
                             <button
                                 onClick={onExport}
                                 disabled={exporting}
-                                className="px-2.5 py-1 rounded border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.1)] text-primary text-[10px] font-semibold cursor-pointer hover:bg-muted/50 hover:shadow-sm transition-all flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-2.5 sm:px-3 min-h-10 sm:min-h-9 rounded-lg border border-border bg-card shadow-xs text-primary text-xs font-semibold cursor-pointer hover:bg-muted/50 hover:shadow-sm transition-all flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                <FileDown className="h-3 w-3" />
+                                <FileDown className="size-4" />
                                 {exporting ? '...' : 'PDF'}
                             </button>
                             <a
@@ -128,9 +128,9 @@ export function MessOverview({ data, loading, onExport, exporting }: MessOvervie
                                     e.preventDefault();
                                     document.getElementById('all-member-info')?.scrollIntoView({ behavior: 'smooth' });
                                 }}
-                                className="px-2.5 py-1 rounded border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.1)] text-primary text-[10px] font-semibold cursor-pointer hover:bg-muted/50 hover:shadow-sm transition-all flex items-center gap-1"
+                                className="px-2.5 sm:px-3 min-h-10 sm:min-h-9 rounded-lg border border-border bg-card shadow-xs text-primary text-xs font-semibold cursor-pointer hover:bg-muted/50 hover:shadow-sm transition-all flex items-center gap-1"
                             >
-                                <Eye className="h-3 w-3" />
+                                <Eye className="size-4" />
                                 View
                             </a>
                         </div>

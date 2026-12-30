@@ -8,8 +8,7 @@ import { KangalLoader } from '@/components/kangal-loader';
 import {
     getAllMonths, renameCycle, deleteMess, resetMess, leaveMess
 } from '@/lib/actions/options';
-import { closeMonth, getMemberBalance } from '@/lib/actions/finance';
-import { exportAllMembersPDF, downloadFullMessReport } from '@/lib/pdf-export';
+import { closeMonth } from '@/lib/actions/finance';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -143,6 +142,7 @@ export default function OptionsPage() {
         if (!messId || !activeCycleId) return;
         setExporting(true);
         try {
+            const { downloadFullMessReport } = await import('@/lib/pdf-export');
             await downloadFullMessReport(messId, activeCycleId, supabase);
             toast.success('PDF report downloaded!');
         } catch (err) {

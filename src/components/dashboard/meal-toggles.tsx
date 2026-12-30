@@ -12,9 +12,6 @@ import type { MealToggleState } from '@/types';
 
 interface MealTogglesProps {
     meals: MealToggleState | null;
-    memberId: string;
-    cycleId: string;
-    messId: string;
     loading?: boolean;
     onToggle: (mealType: 'breakfast' | 'lunch' | 'dinner', value: number) => Promise<void>;
     onGuestUpdate: (mealType: 'breakfast' | 'lunch' | 'dinner', count: number) => Promise<void>;
@@ -26,7 +23,6 @@ const mealConfig = [
         label: 'Breakfast',
         icon: Sun,
         gradient: 'from-amber-500/10 to-yellow-500/10',
-        activeColor: 'bg-amber-500',
         iconColor: 'text-amber-500',
         lockText: 'Locks 9PM night before',
     },
@@ -35,7 +31,6 @@ const mealConfig = [
         label: 'Lunch',
         icon: Cloud,
         gradient: 'from-sky-500/10 to-blue-500/10',
-        activeColor: 'bg-sky-500',
         iconColor: 'text-sky-500',
         lockText: 'Locks 10AM',
     },
@@ -44,7 +39,6 @@ const mealConfig = [
         label: 'Dinner',
         icon: Moon,
         gradient: 'from-indigo-500/10 to-purple-500/10',
-        activeColor: 'bg-indigo-500',
         iconColor: 'text-indigo-500',
         lockText: 'Locks 3PM',
     },
@@ -52,9 +46,6 @@ const mealConfig = [
 
 export function MealToggles({
     meals,
-    memberId,
-    cycleId,
-    messId,
     loading,
     onToggle,
     onGuestUpdate,
@@ -138,17 +129,17 @@ export function MealToggles({
     };
 
     return (
-        <Card className="border-border/50">
-            <CardHeader className="pb-3">
+        <Card className="border-border/80 gap-4">
+            <CardHeader className="px-4 sm:px-6">
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Today&apos;s Meals</CardTitle>
                     <Badge variant="outline" className="text-xs">
-                        {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        {new Date(meals.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     </Badge>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-3">
-                {mealConfig.map(({ type, label, icon: Icon, gradient, activeColor, iconColor, lockText }) => {
+            <CardContent className="space-y-3 px-3 sm:px-6">
+                {mealConfig.map(({ type, label, icon: Icon, gradient, iconColor, lockText }) => {
                     const val = getMealValue(type);
                     const enabled = val > 0;
                     const locked = isLocked(type);
@@ -157,18 +148,18 @@ export function MealToggles({
                     return (
                         <div
                             key={type}
-                            className={`relative rounded-xl border p-4 transition-all duration-300 ${enabled
+                            className={`relative rounded-xl border p-3 sm:p-4 transition-colors ${enabled
                                 ? `bg-gradient-to-r ${gradient} border-border/50 shadow-sm`
-                                : 'bg-card/50 border-border/30'
-                                } ${locked ? 'opacity-70' : ''}`}
+                                : 'bg-card border-border/80'
+                                }`}
                         >
                             <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 sm:gap-3">
                                     <div className={`p-2 rounded-lg ${enabled ? `${iconColor} bg-background/60` : 'text-muted-foreground bg-muted/50'}`}>
                                         <Icon className="h-5 w-5" />
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-1.5">
                                             <span className="font-semibold text-sm">{label}</span>
                                             {locked && (
                                                 <Badge variant="secondary" className="text-[10px] gap-1 px-1.5 py-0 h-5">
@@ -181,10 +172,11 @@ export function MealToggles({
                                     </div>
                                 </div>
                                 <Switch
+                                    aria-label={label}
                                     checked={enabled}
                                     onCheckedChange={(v) => handleToggle(type, v ? 1 : 0)}
                                     disabled={locked || isPending}
-                                    className="data-[state=checked]:bg-primary"
+                                    className="data-[state=checked]:bg-primary data-[size=default]:w-11 data-[size=default]:h-6 [&>span]:size-[22px]"
                                 />
                             </div>
 
@@ -200,7 +192,8 @@ export function MealToggles({
                                             <Button
                                                 variant="outline"
                                                 size="icon"
-                                                className="h-7 w-7"
+                                                className="size-9"
+                                                aria-label={label + ' decrease portion'}
                                                 onClick={() => handleToggle(type, Math.max(0.5, val - 0.5))}
                                                 disabled={val <= 0.5 || locked || isPending}
                                             >
@@ -210,7 +203,8 @@ export function MealToggles({
                                             <Button
                                                 variant="outline"
                                                 size="icon"
-                                                className="h-7 w-7"
+                                                className="size-9"
+                                                aria-label={label + ' increase portion'}
                                                 onClick={() => handleToggle(type, Math.min(10, val + 0.5))}
                                                 disabled={val >= 10 || locked || isPending}
                                             >
@@ -228,7 +222,8 @@ export function MealToggles({
                                             <Button
                                                 variant="outline"
                                                 size="icon"
-                                                className="h-7 w-7"
+                                                className="size-9"
+                                                aria-label={label + ' decrease guest meals'}
                                                 onClick={() => handleGuestChange(type, -0.5)}
                                                 disabled={guestCount <= 0 || locked || isPending}
                                             >
@@ -238,7 +233,8 @@ export function MealToggles({
                                             <Button
                                                 variant="outline"
                                                 size="icon"
-                                                className="h-7 w-7"
+                                                className="size-9"
+                                                aria-label={label + ' increase guest meals'}
                                                 onClick={() => handleGuestChange(type, 0.5)}
                                                 disabled={guestCount >= 10 || locked || isPending}
                                             >

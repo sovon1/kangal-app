@@ -50,8 +50,8 @@ export function RecentActivity({ activities, loading }: RecentActivityProps) {
     }
 
     return (
-        <Card className="border-border/50">
-            <CardHeader className="pb-3">
+        <Card className="h-full gap-4 border-border/80">
+            <CardHeader className="pb-0">
                 <div className="flex items-center gap-2">
                     <Activity className="h-4 w-4 text-muted-foreground" />
                     <CardTitle className="text-lg">Recent Activity</CardTitle>

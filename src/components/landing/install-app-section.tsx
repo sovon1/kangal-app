@@ -1,207 +1,100 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Download, Smartphone, X } from 'lucide-react';
+import { useState, useSyncExternalStore } from 'react';
+import { Download, MonitorSmartphone } from 'lucide-react';
 
-interface BeforeInstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
+interface InstallEvent extends Event {
+    prompt(): Promise<void>;
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+declare global {
+    interface Window {
+        deferredPrompt?: InstallEvent;
+        kangalInstalled?: boolean;
+    }
+}
+
+function subscribe(update: () => void) {
+    window.addEventListener('pwa-install-prompt-received', update);
+    window.addEventListener('appinstalled', update);
+    return () => {
+        window.removeEventListener('pwa-install-prompt-received', update);
+        window.removeEventListener('appinstalled', update);
+    };
+}
+
+function getPlatform() {
+    if (window.kangalInstalled || window.matchMedia('(display-mode: standalone)').matches) return 'installed';
+    if (window.deferredPrompt) return /Windows NT/.test(navigator.userAgent) ? 'windows' : 'install';
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ? 'ios' : 'browser';
+}
+
 export function InstallAppSection() {
-    const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-    const [isInstalled, setIsInstalled] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return window.matchMedia('(display-mode: standalone)').matches;
-        }
-        return false;
-    });
-    const [isInstalling, setIsInstalling] = useState(false);
-    const [shouldRender, setShouldRender] = useState(false);
-    const [isAndroid, setIsAndroid] = useState(false);
+    const platform = useSyncExternalStore(subscribe, getPlatform, () => 'browser');
+    const [installing, setInstalling] = useState(false);
 
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            setIsAndroid(/android/i.test(navigator.userAgent));
-        }
+    const [showGuide, setShowGuide] = useState(false);
 
-        // If already installed, the lazy initializer set it to true and we don't render.
-        if (isInstalled) {
-            return;
-        }
-
-        const SHOW_LIMIT_KEY = 'kangal-banner-last-shown';
-        const DISMISS_KEY = 'kangal-banner-dismissed';
-
-        // 1. If explicitly dismissed, don't show for 3 days
-        const dismissedAt = localStorage.getItem(DISMISS_KEY);
-        if (dismissedAt && Date.now() - parseInt(dismissedAt) < 3 * 24 * 60 * 60 * 1000) {
-            return;
-        }
-
-        // 2. Rate limit: Only show once per day overall
-        const lastShownAt = localStorage.getItem(SHOW_LIMIT_KEY);
-        if (lastShownAt && Date.now() - parseInt(lastShownAt) < 24 * 60 * 60 * 1000) {
-            return;
-        }
-
-        // We passed the checks, safe to render it. Record the show time.
-        localStorage.setItem(SHOW_LIMIT_KEY, Date.now().toString());
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setShouldRender(true);
-
-        const checkPrompt = () => {
-            if ((window as any).deferredPrompt) {
-                setDeferredPrompt((window as any).deferredPrompt as BeforeInstallPromptEvent);
-            }
-        };
-
-        checkPrompt();
-
-        const handler = (e: Event) => {
-            e.preventDefault();
-            setDeferredPrompt(e as BeforeInstallPromptEvent);
-        };
-
-        const installedHandler = () => {
-            setIsInstalled(true);
-            setDeferredPrompt(null);
-        };
-
-        window.addEventListener('beforeinstallprompt', handler);
-        window.addEventListener('pwa-install-prompt-received', checkPrompt);
-        window.addEventListener('appinstalled', installedHandler);
-
-        return () => {
-            window.removeEventListener('beforeinstallprompt', handler);
-            window.removeEventListener('pwa-install-prompt-received', checkPrompt);
-            window.removeEventListener('appinstalled', installedHandler);
-        };
-    }, [isInstalled]);
-
-    const handleDismiss = () => {
-        setShouldRender(false);
-        localStorage.setItem('kangal-banner-dismissed', Date.now().toString());
-    };
-
-    const handleInstall = async () => {
-        if (!deferredPrompt) return;
-        setIsInstalling(true);
-
+    async function install() {
+        const prompt = window.deferredPrompt;
+        if (!prompt) return;
+        setInstalling(true);
         try {
-            await deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-
-            if (outcome === 'accepted') {
-                setIsInstalled(true);
-            }
+            await prompt.prompt();
+            await prompt.userChoice;
         } catch {
-            // Silently handle errors
+            // The browser can withdraw a prompt. Keep manual installation available.
+        } finally {
+            if (window.deferredPrompt === prompt) delete window.deferredPrompt;
+            window.dispatchEvent(new Event('pwa-install-prompt-received'));
+            setInstalling(false);
         }
-
-        setIsInstalling(false);
-        setDeferredPrompt(null);
-    };
-
-    // Don't show if already installed or rate-limited
-    if (isInstalled || !shouldRender) return null;
-
-    // If no prompt available, show manual install instructions
-    const showManualInstructions = !deferredPrompt;
+    }
 
     return (
-        <section className="md:hidden px-4 py-3">
-            <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-emerald-500/5">
-                {/* Close button */}
-                <button
-                    onClick={handleDismiss}
-                    className="absolute top-3 right-3 z-10 p-1 rounded-full bg-background/50 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                    <X className="h-4 w-4" />
+        <section id="install" className="site-width install">
+            <div className="install-intro">
+                <MonitorSmartphone size={32} aria-hidden />
+                <div>
+                    <h2>{platform === 'installed' ? 'Kangal is installed' : 'Get Kangal on your devices'}</h2>
+                    {platform === 'ios' && <p>In Safari, tap Share, then Add to Home Screen.</p>}
+                    {platform === 'install' && <button className="install-link" disabled={installing} onClick={install}>
+                        {installing ? 'Installing…' : 'Install web app on this device'}
+                    </button>}
+                </div>
+                <svg className="install-arrow" viewBox="0 0 210 48" fill="none" stroke="currentColor"
+                    strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 29C40 5 108 3 107 25C106 44 76 42 84 25C96 1 154 9 202 29M185 12Q193 23 204 30Q191 30 180 37" />
+                </svg>
+            </div>
+            <div className="install-platforms">
+                <a className="platform android" href="/kangal.apk" download="kangal.apk">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="m8 6 4 7m12-7-4 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                        <path fillRule="evenodd" d="M1 24a15 14 0 0 1 30 0H1Zm8-6a1.4 1.4 0 1 0 2.8 0A1.4 1.4 0 1 0 9 18Zm11.2 0a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0Z" />
+                    </svg>
+                    <span>Android<small>Download APK</small></span>
+                    <Download size={16} aria-hidden />
+                </a>
+                <button className="platform windows" disabled={installing}
+                    onClick={platform === 'windows' ? install : () => setShowGuide(!showGuide)}
+                    aria-expanded={platform === 'windows' ? undefined : showGuide}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M1 1h10.3v10.3H1zm11.7 0H23v10.3H12.7zM1 12.7h10.3V23H1zm11.7 0H23V23H12.7z" />
+                    </svg>
+                    <span>Windows<small>{platform === 'windows' ? (installing ? 'Installing…' : 'Install web app') : (showGuide ? 'Hide guide' : 'Install guide')}</small></span>
                 </button>
-
-                <div className="px-5 py-6">
-                    <div className="flex items-start gap-4">
-                        {/* App Icon */}
-                        <div className="flex-shrink-0 w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 overflow-hidden flex items-center justify-center shadow-lg shadow-emerald-500/10">
-                            <img src="/food-animated-icon.svg" className="w-[120%] h-[120%] object-cover" alt="App Icon" />
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-bold text-base">KANGAL App ইনস্টল করুন</h3>
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-gradient-to-r from-emerald-500 to-emerald-400 text-white uppercase tracking-wider">
-                                    Free
-                                </span>
-                            </div>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                ফোনে অ্যাপ হিসেবে ইনস্টল করুন — ফাস্ট, নেটিভ ফিল, অফলাইন সাপোর্ট!
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Features row */}
-                    <div className="flex items-center gap-3 mt-4 mb-4">
-                        {[
-                            { icon: '⚡', label: 'Fast' },
-                            { icon: '📱', label: 'Native Feel' },
-                            { icon: '🔔', label: 'Offline' },
-                        ].map((f, i) => (
-                            <div key={i} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                <span>{f.icon}</span>
-                                <span>{f.label}</span>
-                            </div>
-                        ))}
-                    </div>
-
-                    {isAndroid ? (
-                        <div className="space-y-2">
-                            <a href="/kangal.apk" download="kangal.apk" className="block w-full">
-                                <Button
-                                    className="w-full h-11 text-sm font-semibold gap-2 shadow-lg shadow-primary/20"
-                                >
-                                    <Download className="h-4 w-4" />
-                                    এখনই ডাউনলোড করুন (APK)
-                                </Button>
-                            </a>
-                        </div>
-                    ) : deferredPrompt ? (
-                        <div className="space-y-2">
-                            <Button
-                                onClick={handleInstall}
-                                disabled={isInstalling}
-                                className="w-full h-11 text-sm font-semibold gap-2 shadow-lg shadow-primary/20"
-                            >
-                                {isInstalling ? (
-                                    <>
-                                        <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                                        Installing...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Download className="h-4 w-4" />
-                                        এখনই ইনস্টল করুন
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    ) : showManualInstructions ? (
-                        <div className="space-y-3">
-                            <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                                <Smartphone className="h-3.5 w-3.5" />
-                                ম্যানুয়ালি ইনস্টল করুন:
-                            </p>
-                            <div className="flex items-start gap-2 text-xs text-muted-foreground/80 bg-muted/30 rounded-lg p-3">
-                                <span className="flex-shrink-0 mt-0.5">👉</span>
-                                <p>
-                                    Safari-তে <strong>Share</strong> মেনু &rarr; <strong>&quot;Add to Home Screen&quot;</strong> ট্যাপ করুন
-                                </p>
-                            </div>
-                        </div>
-                    ) : null}
+                <div className="platform apple">
+                    <svg viewBox="2 1 20 22" aria-hidden="true">
+                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.3.74 3.1.8 1.2-.24 2.35-.93 3.63-.84 1.54.12 2.7.73 3.47 1.83-3.18 1.91-2.43 6.1.49 7.27-.58 1.53-1.33 3.05-2.69 3.91zM12.03 7.25c-.15-2.27 1.69-4.14 3.81-4.32.29 2.62-2.38 4.58-3.81 4.32z" />
+                    </svg>
+                    <span>Apple<small>Coming soon</small></span>
                 </div>
             </div>
+            {showGuide && platform !== 'windows' && <p className="install-guide">
+                On Windows, open Kangal in Edge. In the ⋯ menu, choose Apps → Install this site as an app.
+            </p>}
         </section>
     );
 }
